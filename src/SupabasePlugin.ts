@@ -35,8 +35,8 @@ export const SupabasePlugin = (
 
   const { apiKey, supabaseUrl, eventsPerSecond } = config;
 
-  const defaultLayerId = config.defaultLayer || 
-    Array.isArray(config.layerIds) ? config.layerIds[0] : config.layerIds;
+  const defaultLayerId = config.defaultLayer ||
+    (Array.isArray(config.layerIds) ? config.layerIds[0] : config.layerIds);
 
   // Create Supabase client
   const supabase = createBrowserClient(supabaseUrl, apiKey, {
