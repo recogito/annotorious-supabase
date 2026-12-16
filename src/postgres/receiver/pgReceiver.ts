@@ -14,6 +14,7 @@ export const createReceiver = (
   channel: RealtimeChannel, 
   presence: ReturnType<typeof PresenceConnector>, 
   emitter: Emitter<SupabasePluginEvents>,
+  deletedBodies: Set<string>,
   source?: string | Canvas
 ) => {
 
@@ -55,6 +56,16 @@ export const createReceiver = (
 
   /**
    * After INSERT BODY:
+   * - Ignore if the body was already deleted. (Bodies restored through undo
+   *   arrive as UPDATEs, so they still get added.)
+   */
+  const onInsertBody = (event: BodyChangeEvent) => {
+    if (!deletedBodies.has(event.new.id))
+      onUpsertBody(event);
+  }
+
+  /**
+   * After INSERT and UPDATE BODY:
    * - Check if annotation exists.
    * - If it does not: throw INTEGRITY ERROR if it does not.
    * - If it does: check if body exists.
@@ -167,7 +178,7 @@ export const createReceiver = (
     } else if (table === 'annotations' && eventType === 'DELETE') {
       onDeleteAnnotation(event);
     } else if (table === 'bodies' && eventType === 'INSERT') {
-      onUpsertBody(event);
+      onInsertBody(event);
     } else if (table === 'bodies' && eventType === 'UPDATE') {
       onUpsertBody(event);
     } else if (table === 'bodies' && eventType === 'DELETE') {

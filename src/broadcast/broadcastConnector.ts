@@ -15,6 +15,7 @@ export const BroadcastConnector = (
   anno: Annotator<Annotation, Annotation>, 
   defaultLayerId: string,
   presence: ReturnType<typeof PresenceConnector>,
+  deletedBodies: Set<string>,
   source?: string
 ) => {
 
@@ -51,6 +52,10 @@ export const BroadcastConnector = (
       bufferedChanges = undefined;
       lastMessageAt = now;
     }
+
+    (event.changes.updated || [])
+      .flatMap(update => update.bodiesDeleted || [])
+      .forEach(body => deletedBodies.add(body.id));
 
     const now = performance.now();
 
@@ -96,6 +101,11 @@ export const BroadcastConnector = (
       const { from, events, source: activitySource } = event.payload as BroadcastMessage;
 
       // console.log('[Broadcast Rx]', { from, events, source });
+
+      events.forEach(event => {
+        if (event.type === BroadcastEventType.DELETE_BODY)
+          deletedBodies.add(event.id);
+      });
 
       // Apply the change event to the store
       if (!source || activitySource === source)
