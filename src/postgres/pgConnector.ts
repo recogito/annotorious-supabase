@@ -15,6 +15,7 @@ export const PostgresConnector = (
   supabase: SupabaseClient, 
   presence: ReturnType<typeof PresenceConnector>, 
   emitter: Emitter<SupabasePluginEvents>,
+  deletedBodies: Set<string>,
   source?: string | Canvas
 ) => {
 
@@ -28,7 +29,7 @@ export const PostgresConnector = (
     sender = createSender(anno, defaultLayerId, layerIds, supabase, emitter, source);
     sender.privacyMode = privacyMode;
 
-    receiver = createReceiver(anno, layerIds, channel, presence, emitter, source);
+    receiver = createReceiver(anno, layerIds, channel, presence, emitter, deletedBodies, source);
   }
 
   return {

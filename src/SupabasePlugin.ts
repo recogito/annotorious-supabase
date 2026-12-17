@@ -58,9 +58,11 @@ export const SupabasePlugin = (
   
   const presence = PresenceConnector(anno, config.appearanceProvider!, emitter, sourceId);
 
-  const broadcast = BroadcastConnector(anno, defaultLayerId, presence, sourceId);
+  const deletedBodies = new Set<string>();
+
+  const broadcast = BroadcastConnector(anno, defaultLayerId, presence, deletedBodies, sourceId);
   
-  const postgres = PostgresConnector(anno, defaultLayerId, config.layerIds, supabase, presence, emitter, config.source);
+  const postgres = PostgresConnector(anno, defaultLayerId, config.layerIds, supabase, presence, emitter, deletedBodies, config.source);
 
   // Creates the channel and inits all connectors
   const init = async () => {
